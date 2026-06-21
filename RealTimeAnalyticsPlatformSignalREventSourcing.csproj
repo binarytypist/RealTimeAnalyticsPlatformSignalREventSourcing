@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="Tests\RealTimeAnalytics.Tests\RealTimeAnalytics.Tests.csproj" />
+  </ItemGroup>
+  <!-- EVENTSTORE compilation symbol intentionally not defined by default here.
+       To enable EventStoreDB integration define the EVENTSTORE constant in project build settings
+       or add a DefineConstants entry with EVENTSTORE, and ensure EventStore.Client package is restored. -->
+
+  <ItemGroup>
+    <PackageReference Include="EventStore.Client" Version="22.0.0" />
+    <PackageReference Include="MediatR" Version="11.1.0" />
+    <PackageReference Include="MediatR.Extensions.Microsoft.DependencyInjection" Version="11.1.0" />
+    <PackageReference Include="Npgsql" Version="10.0.3" />
+  </ItemGroup>
+
+  <!-- Exclude test sources under Tests/ from main project compilation so test projects can live in the repository. -->
+  <ItemGroup>
+    <Compile Remove="Tests\**\*.cs" />
+  </ItemGroup>
+
+</Project>

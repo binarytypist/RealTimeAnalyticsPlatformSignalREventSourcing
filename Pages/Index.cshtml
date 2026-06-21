@@ -1,0 +1,45 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Real-time Analytics Demo";
+}
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-8">
+            <h1>Real-time Analytics (skeleton)</h1>
+            <p>Send a sample event and watch it appear in real time below.</p>
+
+            <div class="mb-2">
+                <textarea id="payload" class="form-control" rows="3">{"message":"hello","value":123}</textarea>
+            </div>
+            <button id="sendBtn" class="btn btn-primary">Send Event</button>
+
+            <h3 class="mt-4">Live Events</h3>
+            <ul id="events" class="list-group"></ul>
+        </div>
+    </div>
+    <hr />
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@7.0.0/dist/browser/signalr.min.js"></script>
+<script>
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl('/hubs/analytics')
+        .withAutomaticReconnect()
+        .build();
+
+    connection.on('eventReceived', (evt) => {
+        const el = document.createElement('li');
+        el.className = 'list-group-item';
+        el.textContent = `${evt.createdUtc} [${evt.type}] ${evt.payload}`;
+        document.getElementById('events').prepend(el);
+    });
+
+    connection.start().catch(err => console.error(err));
+
+    document.getElementById('sendBtn').addEventListener('click', async () => {
+        const payload = document.getElementById('payload').value;
+        await fetch('/api/events', { method: 'POST', body: payload, headers: { 'Content-Type': 'application/json' } });
+    });
+</script>

@@ -1,0 +1,30 @@
+version: '3.8'
+services:
+  eventstore:
+    image: eventstore/eventstore:22.2.0-buster-slim
+    environment:
+      - EVENTSTORE_CLUSTER_SIZE=1
+      - EVENTSTORE_RUN_PROJECTIONS=All
+      - EVENTSTORE_ENABLE_ATOM_PUB_OVER_HTTP=true
+      - EVENTSTORE_INSECURE=true
+      - EVENTSTORE_ACCEPT_LICENSE=yes
+    ports:
+      - "2113:2113" # HTTP
+      - "1113:1113" # TCP
+    volumes:
+      - eventstore-data:/var/lib/eventstore
+
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: analytics
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+volumes:
+  eventstore-data:
+  postgres-data:
